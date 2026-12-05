@@ -36,20 +36,9 @@ class TidalResource(BaseModel):
         if not resource_type:
             raise ValueError(f"Invalid resource type: {resource_type}")
 
-        try:
-            resource_id = segments[segments.index(resource_type) + 1]
-        except IndexError:
+        rest = segments[segments.index(resource_type) + 1 :]
+        if not rest:
             raise ValueError(f"No resource ID found {resource_type=} {string=}")
-
-        # TIDAL "View all" pages carry the real id in the query string and a
-        # section name in the path, e.g.
-        #   https://tidal.com/artist/ARTIST_ALBUMS/view-all?artistId=8405
-        # Fall back to ``artistId`` so that URL resolves to artist/8405.
-        if resource_type == "artist" and not resource_id.isdigit():
-            query = {k.lower(): v for k, v in parse_qs(parsed.query).items()}
-            candidate = (query.get("artistid") or [""])[0]
-            if candidate.isdigit():
-                resource_id = candidate
 
         digit_resource_types: list[ResourceTypeLiteral] = [
             "track",
@@ -58,8 +47,22 @@ class TidalResource(BaseModel):
             "artist",
         ]
 
-        if resource_type in digit_resource_types and not resource_id.isdigit():
-            raise ValueError(f"Invalid resource id: {resource_id}")
+        if resource_type in digit_resource_types:
+            # TIDAL URLs may put a slug or a section name before the numeric id:
+            #   https://tidal.com/artist/ola-gjeilo/62159
+            #   https://tidal.com/artist/ARTIST_ALBUMS/view-all?artistId=8405
+            # Take the first numeric path segment after the type; for artists
+            # fall back to the ``artistId`` query parameter.
+            resource_id = next((seg for seg in rest if seg.isdigit()), "")
+            if not resource_id and resource_type == "artist":
+                query = {k.lower(): v for k, v in parse_qs(parsed.query).items()}
+                candidate = (query.get("artistid") or [""])[0]
+                if candidate.isdigit():
+                    resource_id = candidate
+            if not resource_id:
+                raise ValueError(f"Invalid resource id: {rest[0]}")
+        else:
+            resource_id = rest[0]
 
         return cls(type=resource_type, id=resource_id)  # type: ignore
 
