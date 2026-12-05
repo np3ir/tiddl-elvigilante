@@ -58,6 +58,9 @@ def test_still_rejects_without_a_valid_id(url):
         ("https://tidal.com/album/some-album-title/123456", ("album", "123456")),
         ("https://tidal.com/track/some-track/987654", ("track", "987654")),
         ("https://tidal.com/album/123/track/456", ("album", "123")),
+        ("https://tidal.com/artist/112/9123", ("artist", "9123")),
+        ("https://tidal.com/browse/album/1975/55555", ("album", "55555")),
+        ("https://tidal.com/artist/112", ("artist", "112")),
     ],
 )
 def test_slug_before_numeric_id(url, expected):

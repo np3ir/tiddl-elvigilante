@@ -51,9 +51,18 @@ class TidalResource(BaseModel):
             # TIDAL URLs may put a slug or a section name before the numeric id:
             #   https://tidal.com/artist/ola-gjeilo/62159
             #   https://tidal.com/artist/ARTIST_ALBUMS/view-all?artistId=8405
-            # Take the first numeric path segment after the type; for artists
+            # Skip a leading slug, then take the LAST number of the first
+            # numeric run, so a digit-only slug (artist "112":
+            # /artist/112/9123) is not mistaken for the id, while
+            # /album/123/track/456 still resolves to album 123. For artists
             # fall back to the ``artistId`` query parameter.
-            resource_id = next((seg for seg in rest if seg.isdigit()), "")
+            run: list[str] = []
+            for seg in rest:
+                if seg.isdigit():
+                    run.append(seg)
+                elif run:
+                    break
+            resource_id = run[-1] if run else ""
             if not resource_id and resource_type == "artist":
                 query = {k.lower(): v for k, v in parse_qs(parsed.query).items()}
                 candidate = (query.get("artistid") or [""])[0]
