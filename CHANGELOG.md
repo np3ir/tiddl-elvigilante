@@ -17,6 +17,27 @@ See [FORK.md](FORK.md) for detailed information about improvements and differenc
 
 ## [Unreleased]
 
+## [1.5.6] - 2026-12-05
+
+### Fixed
+
+- **Partial release dates no longer create `(0001)` folders.** TIDAL sometimes
+  returns a year-only or year-month release date. `parse_date_safe` now pads it
+  before parsing, so the real year is kept instead of falling back to `0001`.
+- **TIDAL artist "View all" URLs resolve.** URLs such as
+  `https://tidal.com/artist/view-all?artistId=...` are resolved through the
+  `artistId` query parameter (case-insensitive).
+- **TIDAL URLs with a slug before the numeric id are accepted.** TIDAL now emits
+  links like `https://tidal.com/artist/ola-gjeilo/62159` and
+  `https://tidal.com/artist/112/33005`. For track, album, video and artist the
+  parser skips leading slugs and takes the last number of the first numeric run
+  of path segments, so digit-only slugs (`112`, `1975`) are not mistaken for the id.
+- **Duplicate resources are downloaded once.** Resources are de-duplicated by
+  `(type, id)` before dispatch, so two URLs that resolve to the same artist no
+  longer run concurrent duplicate downloads.
+- **Windows:** silenced the Proactor teardown noise and the cover is saved next
+  to the audio file.
+
 ## [1.5.5] - 2026-08-31
 
 ### Fixed
