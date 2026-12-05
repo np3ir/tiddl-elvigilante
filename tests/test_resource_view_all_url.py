@@ -48,3 +48,26 @@ def test_numeric_path_id_wins_over_query():
 def test_still_rejects_without_a_valid_id(url):
     with pytest.raises(ValueError):
         TidalResource.from_string(url)
+
+
+@pytest.mark.parametrize(
+    "url, expected",
+    [
+        ("https://tidal.com/artist/ola-gjeilo/62159", ("artist", "62159")),
+        ("https://tidal.com/browse/artist/ola-gjeilo/62159", ("artist", "62159")),
+        ("https://tidal.com/album/some-album-title/123456", ("album", "123456")),
+        ("https://tidal.com/track/some-track/987654", ("track", "987654")),
+        ("https://tidal.com/album/123/track/456", ("album", "123")),
+        ("https://tidal.com/artist/112/9123", ("artist", "9123")),
+        ("https://tidal.com/browse/album/1975/55555", ("album", "55555")),
+        ("https://tidal.com/artist/112", ("artist", "112")),
+    ],
+)
+def test_slug_before_numeric_id(url, expected):
+    r = TidalResource.from_string(url)
+    assert (r.type, r.id) == expected
+
+
+def test_slug_without_any_numeric_id_is_rejected():
+    with pytest.raises(ValueError):
+        TidalResource.from_string("https://tidal.com/artist/ola-gjeilo")
