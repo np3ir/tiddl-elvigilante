@@ -21,11 +21,11 @@ class AuthResponse(BaseModel):
         channelId: int
         parentId: int
         acceptedEULA: bool
-        created: int
-        updated: int
+        created: int | str
+        updated: int | str
         facebookUid: Optional[int] = None
-        appleUid: Optional[str]
-        googleUid: Optional[str]
+        appleUid: Optional[str] = None
+        googleUid: Optional[str] = None
         accountLinkCreated: bool
         emailVerified: bool
         newUser: bool
