@@ -23,9 +23,10 @@ def test_tidal_offset_without_colon_parses():
 
 
 def test_extra_fields_kept_where_allowed():
-    playlist = PlaylistWithETag.model_construct(etag="e")
-    assert PlaylistWithETag.model_config.get("extra") == "allow"
+    playlist = PlaylistWithETag.model_construct(etag="e", newTidalField=1)
     assert playlist.etag == "e"
+    assert playlist.model_extra == {"newTidalField": 1}
+    assert playlist.model_dump()["newTidalField"] == 1
 
 
 def test_auth_file_round_trip(tmp_path):

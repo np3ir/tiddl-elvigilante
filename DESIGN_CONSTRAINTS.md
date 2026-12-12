@@ -105,14 +105,13 @@ Minimum Python 3.10 for:
 
 #### Pydantic
 ```
-pydantic < 2.0  # Uses v1 API
+pydantic >= 2.8, < 3  # v2 API (model_validate, field/model_validator)
 ```
 
-**Why v1?**
-- Simpler setup
-- Compatible with Python 3.14
-- Avoids forward reference issues
-- Uses `.parse_obj()` API
+**Why v2?** (migrated 2026-12)
+- Pydantic v1 is end-of-life and does not support Python 3.14
+- Models validated from TIDAL inherit `tiddl.core.model.TidalModel`
+  (`coerce_numbers_to_str=True`) to keep v1's number→str leniency
 
 **Not v2?**
 - More complex configuration

@@ -53,20 +53,14 @@ Now works on:
 - ✅ Python 3.13
 - ✅ Python 3.14+
 
-### 2. **Pydantic v1 Compatibility**
+### 2. **Pydantic v2**
 ```python
-# Original:
-pydantic >= 2.12.4  # Uses .model_validate()
-
-# Our Fork:
-pydantic < 2.0      # Uses .parse_obj()
+pydantic >= 2.8, < 3   # .model_validate(), like upstream
 ```
 
-Benefits:
-- ✅ Tested with Python 3.14
-- ✅ Simpler setup
-- ✅ No forward reference issues
-- ✅ Stable and reliable
+The fork used Pydantic v1 until 2026-12; it now runs on v2 (v1 is end-of-life
+and does not support Python 3.14). API models inherit `TidalModel`, which keeps
+v1's leniency for numeric ids in string fields.
 
 ### 3. **Professional Architecture**
 ```
@@ -152,8 +146,7 @@ tiddl download search "Pink Floyd" --limit 5
 | **Python 3.11** | ❌ NO | ✅ YES |
 | **Python 3.12** | ❌ NO | ✅ YES |
 | **Python 3.13+** | ✅ YES | ✅ YES |
-| **Pydantic v2** | ✅ YES | ❌ NO |
-| **Pydantic v1** | ❌ NO | ✅ YES |
+| **Pydantic v2** | ✅ YES | ✅ YES |
 | **TIDAL Downloads** | ✅ YES | ✅ YES |
 | **Metadata** | ✅ YES | ✅ YES |
 | **Unicode Support** | ✅ YES | ✅ YES |
