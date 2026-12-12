@@ -12,6 +12,8 @@ annotated-doc==0.0.6 ; python_full_version < '3.11'
     # via typer
 annotated-doc==0.0.7 ; python_full_version >= '3.11'
     # via typer
+annotated-types==0.8.0
+    # via pydantic
 async-timeout==5.0.1 ; python_full_version < '3.11'
     # via aiohttp
 attrs==26.1.0
@@ -70,8 +72,10 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pydantic==1.10.27
+pydantic==2.14.4
     # via tiddl-elvigilante (pyproject.toml)
+pydantic-core==2.50.5
+    # via pydantic
 pygments==2.21.0
     # via rich
 requests==2.34.2
@@ -98,6 +102,10 @@ typing-extensions==4.16.0
     #   exceptiongroup
     #   multidict
     #   pydantic
+    #   pydantic-core
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
 unidecode==1.4.0
     # via tiddl-elvigilante (pyproject.toml)
 url-normalize==3.0.1 ; python_full_version < '3.11'

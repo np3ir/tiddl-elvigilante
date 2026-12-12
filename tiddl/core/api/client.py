@@ -316,7 +316,7 @@ class TidalClientImproved:
                     if fb_res.status_code == 200:
                         data = fb_res.json()
                         self._rate_limit_delay = max(0.0, self._rate_limit_delay - 0.1)
-                        return model.parse_obj(data)
+                        return model.model_validate(data)
                 except Exception as fb_e:
                     log.debug(f"x-tidal-token fallback also failed: {fb_e}")
 
@@ -432,7 +432,7 @@ class TidalClientImproved:
             raise ApiError(**data)
 
         self._rate_limit_delay = max(0.0, self._rate_limit_delay - 0.1)
-        return model.parse_obj(data)
+        return model.model_validate(data)
 
     # ================================================================
     # IMPROVEMENT 11: Method to get usage statistics

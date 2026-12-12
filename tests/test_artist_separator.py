@@ -13,11 +13,11 @@ class TestArtistSeparatorConfig:
         assert cfg.templates.artist_separator == DEFAULT_ARTIST_SEPARATOR
 
     def test_custom_separator_comma(self):
-        cfg = Config.parse_obj({"templates": {"artist_separator": ", "}})
+        cfg = Config.model_validate({"templates": {"artist_separator": ", "}})
         assert cfg.templates.artist_separator == ", "
 
     def test_custom_separator_ampersand(self):
-        cfg = Config.parse_obj({"templates": {"artist_separator": " & "}})
+        cfg = Config.model_validate({"templates": {"artist_separator": " & "}})
         assert cfg.templates.artist_separator == " & "
 
 

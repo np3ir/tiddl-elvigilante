@@ -592,7 +592,7 @@ def test_class_b_real_lrc_refusal_withholds_the_real_db_insert(untrusted_root, d
     # calls — the same way `handle_item` would (identity_refused=True
     # because THIS item's own guarded write refused). Query the real
     # SQLite-backed `_db_lookup` (not a spy) to prove no record exists.
-    track = Track.construct(id=101, audioQuality="LOSSLESS")
+    track = Track.model_construct(id=101, audioQuality="LOSSLESS")
     download_path = untrusted_root / "track.flac"
     lrc_path = untrusted_root / "track.lrc"
 
@@ -617,7 +617,7 @@ def test_class_b_real_lrc_success_performs_the_real_db_insert(trusted_root, db_d
     # Positive control for the test above: same real call sites, but against
     # a trusted root — the .lrc write succeeds, identity_refused stays
     # False, and `_finalize_db_record` performs the real insert.
-    track = Track.construct(id=102, audioQuality="LOSSLESS")
+    track = Track.model_construct(id=102, audioQuality="LOSSLESS")
     download_path = trusted_root / "track.flac"
     lrc_path = trusted_root / "track.lrc"
 
@@ -649,7 +649,7 @@ def test_class_b_real_video_metadata_refusal_withholds_the_real_db_insert(
         "add_video_metadata",
         lambda **kw: pytest.fail("must not write video metadata when the identity check refuses"),
     )
-    video = Video.construct(id=201)
+    video = Video.model_construct(id=201)
     download_path = untrusted_root / "video.mp4"
 
     identity_refused = False
@@ -680,7 +680,7 @@ async def test_class_c_real_cover_refusal_leaves_an_already_inserted_record_unto
     # (cover) refusal via `_guarded_save_cover` against the same untrusted
     # root, and prove — by querying the real SQLite DB, not a spy — that the
     # seeded record is still present and unchanged.
-    track = Track.construct(id=301, audioQuality="LOSSLESS")
+    track = Track.model_construct(id=301, audioQuality="LOSSLESS")
     download_path = untrusted_root / "track.flac"
 
     # Seed: this item's OWN writes succeeded (identity_refused=False) before

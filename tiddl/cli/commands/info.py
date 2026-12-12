@@ -132,13 +132,7 @@ def info_url(
                 continue
 
             if data:
-                # Convert Pydantic model to dict, then JSON
-                # model_dump_json exists in Pydantic v2. For v1 use .json()
-                # Let's check pydantic version or just try model_dump_json
-                if hasattr(data, "model_dump_json"):
-                    json_str = data.model_dump_json(indent=4)
-                else:
-                    json_str = data.json(indent=4)
+                json_str = data.model_dump_json(indent=4)
 
                 syntax = Syntax(json_str, "json", theme="monokai", word_wrap=True)
                 ctx.obj.console.print(syntax)

@@ -84,11 +84,10 @@ def get_excluded_artist_album_ids(
     if not (compilations or live or appears_on):
         return set()
     try:
-        from pydantic import BaseModel
+        from pydantic import BaseModel, ConfigDict
 
         class _RawPage(BaseModel):
-            class Config:
-                extra = "allow"
+            model_config = ConfigDict(extra="allow")
 
         page = api.client.fetch(
             _RawPage,
@@ -101,7 +100,7 @@ def get_excluded_artist_album_ids(
             },
             expire_after=3600,
         )
-        data = page.dict() if hasattr(page, "dict") else page
+        data = page.model_dump() if hasattr(page, "model_dump") else page
         return excluded_album_ids_from_page(
             data, compilations=compilations, live=live, appears_on=appears_on
         )
