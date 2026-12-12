@@ -22,7 +22,7 @@ def _user(**overrides) -> dict:
 
 
 def test_social_uids_may_be_omitted():
-    user = AuthResponse.User.parse_obj(_user())
+    user = AuthResponse.User.model_validate(_user())
     assert (user.facebookUid, user.appleUid, user.googleUid) == (None, None, None)
 
 
@@ -31,5 +31,5 @@ def test_social_uids_may_be_omitted():
     [(1700000000000, 1700000000000), ("2023-11-14T22:13:20.000+0000", "2024-01-01")],
 )
 def test_created_updated_accept_int_or_str(created, updated):
-    user = AuthResponse.User.parse_obj(_user(created=created, updated=updated))
+    user = AuthResponse.User.model_validate(_user(created=created, updated=updated))
     assert (user.created, user.updated) == (created, updated)

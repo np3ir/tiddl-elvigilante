@@ -3,7 +3,7 @@
 > [!WARNING]
 > **This app is for personal, educational, and archival purposes only.** It is not affiliated with Tidal. Users must ensure their use complies with Tidal's terms of service and all applicable local copyright laws. Downloaded content is for personal use and may not be shared or redistributed. The developer assumes no responsibility for misuse of this app.
 
-**Production-Ready TIDAL Music Downloader** | Python 3.10+ Compatible | Pydantic v1 Optimized
+**Production-Ready TIDAL Music Downloader** | Python 3.10+ Compatible | Pydantic v2
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -391,7 +391,7 @@ Fork of [oskvr37/tiddl](https://github.com/oskvr37/tiddl)
 
 This fork extends the original with:
 - ✅ Python 3.10-3.14+ support (original requires 3.13+)
-- ✅ Pydantic v1 compatibility
+- ✅ Pydantic v2
 - ✅ Configurable `artist_separator` for filenames and metadata tags
 - ✅ Correct pip packaging (`tiddl.cli` / `tiddl.core` namespace)
 - ✅ Enhanced documentation

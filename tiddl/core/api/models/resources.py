@@ -2,7 +2,9 @@ from datetime import datetime
 from typing import Literal, Any, Optional, List
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import ConfigDict
+
+from tiddl.core.model import TidalModel
 
 # ====================================================================
 # IMPROVEMENT 4: Add missing enums and constants
@@ -41,15 +43,15 @@ StreamVideoQuality = Literal["AUDIO_ONLY", "LOW", "MEDIUM", "HIGH"]
 MediaMetadataTags = Literal["LOSSLESS", "HIRES_LOSSLESS", "DOLBY_ATMOS"]
 
 
-class Track(BaseModel):
+class Track(TidalModel):
 
-    class Artist(BaseModel):
+    class Artist(TidalModel):
         id: int
         name: str
         type: str
         picture: str | None = None
 
-    class Album(BaseModel):
+    class Album(TidalModel):
         id: int
         title: str
         cover: str | None = None
@@ -58,7 +60,7 @@ class Track(BaseModel):
         # Genre field for metadata
         genre: str | None = None
 
-    class MediaMetadata(BaseModel):
+    class MediaMetadata(TidalModel):
         tags: list[MediaMetadataTags]
 
     id: int
@@ -94,15 +96,15 @@ class Track(BaseModel):
     mixes: dict[str, str] | None = None
 
 
-class Video(BaseModel):
+class Video(TidalModel):
 
-    class Artist(BaseModel):
+    class Artist(TidalModel):
         id: int
         name: str
         type: str
         picture: str | None = None
 
-    class Album(BaseModel):
+    class Album(TidalModel):
         # ID and Title optional for Ghost Albums
         id: int | None = None
         title: str | None = None
@@ -153,15 +155,15 @@ class Explicit:
         return "explicit" if "long" in fmt else "E"
 
 
-class Album(BaseModel):
+class Album(TidalModel):
 
-    class Artist(BaseModel):
+    class Artist(TidalModel):
         id: int
         name: str
         type: Literal["MAIN", "FEATURED"]
         picture: str | None = None
 
-    class MediaMetadata(BaseModel):
+    class MediaMetadata(TidalModel):
         tags: list[MediaMetadataTags]
 
     id: int
@@ -197,9 +199,9 @@ class Album(BaseModel):
     genre: str | None = None
 
 
-class Playlist(BaseModel):
+class Playlist(TidalModel):
 
-    class Creator(BaseModel):
+    class Creator(TidalModel):
         id: int
 
     uuid: str
@@ -229,13 +231,12 @@ class PlaylistWithETag(Playlist):
     """Playlist with ETag to prevent corruption on edits"""
     etag: Optional[str] = None  # Extracted from If-None-Match header
     
-    class Config:
-        extra = "allow"
+    model_config = ConfigDict(extra="allow")
 
 
-class Artist(BaseModel):
+class Artist(TidalModel):
 
-    class Role(BaseModel):
+    class Role(TidalModel):
         categoryId: int
         category: Literal[
             "Artist",
@@ -247,7 +248,7 @@ class Artist(BaseModel):
             "Misc",
         ]
 
-    class Mix(BaseModel):
+    class Mix(TidalModel):
         ARTIST_MIX: str
         MASTER_ARTIST_MIX: str | None = None
 
@@ -267,7 +268,7 @@ class Artist(BaseModel):
 # MEJORA 1: Agregar TODOS los campos documentados en la API 
 # ==================================================================== 
 
-class AlbumExtended(BaseModel): 
+class AlbumExtended(TidalModel): 
     """Complete Album model per official TIDAL documentation""" 
     id: int 
     title: str 
@@ -299,12 +300,10 @@ class AlbumExtended(BaseModel):
     # Missing fields useful for filtering: 
     mediaMetadata: Optional[dict] = None  # Metadatos adicionales 
     
-    class Config: 
-        # Permitir campos adicionales que TIDAL pueda agregar 
-        extra = "allow" 
+    model_config = ConfigDict(extra="allow")
 
 
-class TrackExtended(BaseModel): 
+class TrackExtended(TidalModel): 
     """Modelo completo de Track con TODOS los campos de la API""" 
     id: int 
     title: str 
@@ -343,18 +342,18 @@ class TrackExtended(BaseModel):
 # MEJORA 2: Agregar modelos para NUEVOS endpoints no implementados 
 # ==================================================================== 
 
-class TrackCredits(BaseModel): 
+class TrackCredits(TidalModel): 
     """Track credits - Endpoint not implemented in your code""" 
     type: str  # "Composer", "Producer", etc. 
     contributors: List[dict]  # [{"name": str, "id": Optional[int]}] 
 
 
-class TrackMix(BaseModel): 
+class TrackMix(TidalModel): 
     """Mix relacionado a un track - Endpoint no implementado""" 
     id: str 
 
 
-class ArtistBio(BaseModel): 
+class ArtistBio(TidalModel): 
     """Artist biography - Endpoint not implemented""" 
     source: str 
     lastUpdated: datetime 
@@ -362,7 +361,7 @@ class ArtistBio(BaseModel):
     summary: str 
 
 
-class ArtistLinks(BaseModel): 
+class ArtistLinks(TidalModel): 
     """Links externos del artista - Endpoint no implementado""" 
     limit: int 
     offset: int 
@@ -371,7 +370,7 @@ class ArtistLinks(BaseModel):
     source: str 
 
 
-class ArtistTopTracks(BaseModel): 
+class ArtistTopTracks(TidalModel): 
     """Top tracks del artista - Endpoint no implementado""" 
     limit: int 
     offset: int 
@@ -383,13 +382,13 @@ class ArtistTopTracks(BaseModel):
 # MEJORA 3: Agregar modelos para el Feed API (v2) 
 # ==================================================================== 
 
-class ActivityFeed(BaseModel): 
+class ActivityFeed(TidalModel): 
     """Feed de actividad de artistas seguidos - API v2 no implementada""" 
     activities: List[dict] 
     stats: dict  # {"totalNotSeenActivities": int} 
 
 
-class MixesFavorites(BaseModel): 
+class MixesFavorites(TidalModel): 
     """Favoritos de mixes - Endpoint v2 no implementado""" 
     items: List[dict] 
     cursor: Optional[str] = None 

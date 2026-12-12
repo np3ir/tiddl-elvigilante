@@ -1,6 +1,6 @@
 from m3u8 import M3U8
 from requests import Session
-from pydantic import BaseModel
+from tiddl.core.model import TidalModel
 from base64 import b64decode
 from xml.etree.ElementTree import fromstring
 
@@ -60,7 +60,7 @@ def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
     | HI_RES_LOSSLESS | m4a        | application/dash+xml      | audio/mp4  |
     """
 
-    class TrackManifest(BaseModel):
+    class TrackManifest(TidalModel):
         mimeType: str
         codecs: str
         encryptionType: str
@@ -69,7 +69,7 @@ def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
     decoded_manifest = b64decode(track_stream.manifest).decode()
 
     if track_stream.manifestMimeType == "application/vnd.tidal.bts":
-        track_manifest = TrackManifest.parse_raw(decoded_manifest)
+        track_manifest = TrackManifest.model_validate_json(decoded_manifest)
         urls, codecs = track_manifest.urls, track_manifest.codecs
     elif track_stream.manifestMimeType == "application/dash+xml":
         urls, codecs = parse_manifest_XML(decoded_manifest)
@@ -91,12 +91,12 @@ def parse_track_stream(track_stream: TrackStream) -> tuple[list[str], str]:
 def parse_video_stream(video_stream: VideoStream) -> list[str]:
     """Parse `video_stream` manifest and return video URLs"""
 
-    class VideoManifest(BaseModel):
+    class VideoManifest(TidalModel):
         mimeType: str
         urls: list[str]
 
     decoded_manifest = b64decode(video_stream.manifest).decode()
-    manifest = VideoManifest.parse_raw(decoded_manifest)
+    manifest = VideoManifest.model_validate_json(decoded_manifest)
 
     with Session() as s:
         # Get all qualities

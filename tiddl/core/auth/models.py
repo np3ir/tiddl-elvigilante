@@ -1,23 +1,24 @@
 from typing import Optional
-from pydantic import BaseModel
+
+from tiddl.core.model import TidalModel
 
 
-class AuthResponse(BaseModel):
-    class User(BaseModel):
+class AuthResponse(TidalModel):
+    class User(TidalModel):
         userId: int
         email: str
         countryCode: str
-        fullName: Optional[str]
-        firstName: Optional[str]
-        lastName: Optional[str]
-        nickname: Optional[str]
+        fullName: Optional[str] = None
+        firstName: Optional[str] = None
+        lastName: Optional[str] = None
+        nickname: Optional[str] = None
         username: str
-        address: Optional[str]
-        city: Optional[str]
-        postalcode: Optional[str]
-        usState: Optional[str]
-        phoneNumber: Optional[str]
-        birthday: Optional[int]
+        address: Optional[str] = None
+        city: Optional[str] = None
+        postalcode: Optional[str] = None
+        usState: Optional[str] = None
+        phoneNumber: Optional[str] = None
+        birthday: Optional[int] = None
         channelId: int
         parentId: int
         acceptedEULA: bool
@@ -44,7 +45,7 @@ class AuthResponseWithRefresh(AuthResponse):
     refresh_token: str
 
 
-class AuthDeviceResponse(BaseModel):
+class AuthDeviceResponse(TidalModel):
     deviceCode: str
     userCode: str
     verificationUri: str

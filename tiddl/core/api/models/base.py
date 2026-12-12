@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from tiddl.core.model import TidalModel
 
 from .resources import (
     Album,
@@ -13,8 +13,8 @@ from .resources import (
 )
 
 
-class SessionResponse(BaseModel):
-    class Client(BaseModel):
+class SessionResponse(TidalModel):
+    class Client(TidalModel):
         id: int
         name: str
         authorizedForOffline: bool
@@ -28,7 +28,7 @@ class SessionResponse(BaseModel):
     client: Client
 
 
-class Items(BaseModel):
+class Items(TidalModel):
     limit: int
     offset: int
     totalNumberOfItems: int
@@ -46,11 +46,11 @@ ItemType = Literal["track", "video"]
 
 
 class AlbumItems(Items):
-    class VideoItem(BaseModel):
+    class VideoItem(TidalModel):
         item: Video
         type: ItemType = "video"
 
-    class TrackItem(BaseModel):
+    class TrackItem(TidalModel):
         item: Track
         type: ItemType = "track"
 
@@ -58,9 +58,9 @@ class AlbumItems(Items):
 
 
 class AlbumItemsCredits(Items):
-    class ItemWithCredits(BaseModel):
-        class CreditsEntry(BaseModel):
-            class Contributor(BaseModel):
+    class ItemWithCredits(TidalModel):
+        class CreditsEntry(TidalModel):
+            class Contributor(TidalModel):
                 name: str
                 id: int | None = None
 
@@ -81,7 +81,7 @@ class AlbumItemsCredits(Items):
 
 
 class PlaylistItems(Items):
-    class PlaylistVideoItem(BaseModel):
+    class PlaylistVideoItem(TidalModel):
         class PlaylistVideo(Video):
             dateAdded: str
             index: int
@@ -91,7 +91,7 @@ class PlaylistItems(Items):
         type: ItemType = "video"
         cut: None = None
 
-    class PlaylistTrackItem(BaseModel):
+    class PlaylistTrackItem(TidalModel):
         class PlaylistTrack(Track):
             dateAdded: str
             index: int
@@ -105,14 +105,14 @@ class PlaylistItems(Items):
 
 
 class MixItems(Items):
-    class MixItem(BaseModel):
+    class MixItem(TidalModel):
         item: Track
         type: ItemType = "track"
 
     items: list[MixItem]
 
 
-class Favorites(BaseModel):
+class Favorites(TidalModel):
     PLAYLIST: list[str]
     ALBUM: list[str]
     VIDEO: list[str]
@@ -120,7 +120,7 @@ class Favorites(BaseModel):
     ARTIST: list[str]
 
 
-class TrackStream(BaseModel):
+class TrackStream(TidalModel):
     """
     Represents audio stream metadata for a Tidal track.
 
@@ -148,7 +148,7 @@ class TrackStream(BaseModel):
     sampleRate: int | None = None
 
 
-class VideoStream(BaseModel):
+class VideoStream(TidalModel):
     videoId: int
     streamType: Literal["ON_DEMAND"]
     assetPresentation: Literal["FULL"]
@@ -158,7 +158,7 @@ class VideoStream(BaseModel):
     manifest: str
 
 
-class Search(BaseModel):
+class Search(TidalModel):
     class Artists(Items):
         items: list[Artist]
 
@@ -174,7 +174,7 @@ class Search(BaseModel):
     class Videos(Items):
         items: list[Video]
 
-    class TopHit(BaseModel):
+    class TopHit(TidalModel):
         value: Artist | Track | Playlist | Album
         type: Literal["ARTISTS", "TRACKS", "PLAYLISTS", "ALBUMS"]
 
@@ -186,7 +186,7 @@ class Search(BaseModel):
     topHit: TopHit | None = None
 
 
-class TrackLyrics(BaseModel):
+class TrackLyrics(TidalModel):
     isRightToLeft: bool = False
     lyrics: str | None = None
     lyricsProvider: str | None = None

@@ -1,7 +1,7 @@
 import re
 
 from datetime import datetime
-from pydantic import BaseModel
+from tiddl.core.model import TidalModel
 
 
 def normalize_review_text(text: str | None = None) -> str:
@@ -20,7 +20,7 @@ def normalize_review_text(text: str | None = None) -> str:
     return text.strip()
 
 
-class AlbumReview(BaseModel):
+class AlbumReview(TidalModel):
     source: str
     lastUpdated: datetime
     text: str

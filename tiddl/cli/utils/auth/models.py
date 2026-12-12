@@ -1,8 +1,9 @@
 from __future__ import annotations
-from pydantic import BaseModel
+
+from tiddl.core.model import TidalModel
 
 
-class AuthData(BaseModel):
+class AuthData(TidalModel):
     token: str | None = None
     refresh_token: str | None = None
     expires_at: int = 0

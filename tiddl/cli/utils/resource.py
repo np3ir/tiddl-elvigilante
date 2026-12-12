@@ -1,5 +1,6 @@
 from __future__ import annotations
-from pydantic import BaseModel
+
+from tiddl.core.model import TidalModel
 from urllib.parse import parse_qs, urlparse
 
 from typing import Literal, get_args
@@ -8,7 +9,7 @@ from typing import Literal, get_args
 ResourceTypeLiteral = Literal["track", "video", "album", "playlist", "artist", "mix"]
 
 
-class TidalResource(BaseModel):
+class TidalResource(TidalModel):
     type: ResourceTypeLiteral
     id: str
 

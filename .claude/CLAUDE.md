@@ -3,7 +3,7 @@
 Fork de tiddl — descargador de música TIDAL production-ready.
 
 ## Stack
-- Python 3.10+, Pydantic v1
+- Python 3.10+, Pydantic v2 (modelos de API heredan `tiddl.core.model.TidalModel`)
 - Config path: controlado por `TIDDL_PATH` (env var)
 
 ## Consumidores del motor
@@ -14,7 +14,7 @@ resiliencia debe pensarse para ambos:
   pin de `requirements.txt`.
 
 ## Notas de desarrollo
-- Fork de tiddl con optimizaciones de Pydantic v1
+- Fork de tiddl migrado a Pydantic v2
 - CLI de autenticación y descarga de álbumes/tracks
 
 ## Convenciones

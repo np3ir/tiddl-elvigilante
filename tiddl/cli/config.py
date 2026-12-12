@@ -3,7 +3,7 @@ from logging import getLogger
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # Python 3.11+ has tomllib built-in, but 3.10 needs tomli package
 try:
@@ -98,7 +98,8 @@ class Config(BaseModel):
         track_delay: float = 3.0
         max_tracks_per_session: int = 0      # 0 = sin límite
 
-        @validator("download_path", "scan_path", "video_download_path", pre=True, always=True)
+        @field_validator("download_path", "scan_path", "video_download_path", mode="before")
+        @classmethod
         def str_to_path(cls, v):
             # Convert to an absolute, ~-expanded, normalized path WITHOUT touching
             # the filesystem. .resolve() calls os.path.realpath(), which does a
@@ -110,12 +111,12 @@ class Config(BaseModel):
                 return None
             return Path(os.path.abspath(os.path.expanduser(v))) if isinstance(v, str) else v
 
-        @validator("scan_path", always=True)
-        def sync_scan_path(cls, v, values):
-            download_path = values.get("download_path", DEFAULT_DOWNLOAD_PATH)
-            if v == DEFAULT_DOWNLOAD_PATH and download_path != DEFAULT_DOWNLOAD_PATH:
-                return download_path
-            return v
+        @model_validator(mode="after")
+        def sync_scan_path(self):
+            # scan_path left at its default follows a custom download_path.
+            if self.scan_path == DEFAULT_DOWNLOAD_PATH and self.download_path != DEFAULT_DOWNLOAD_PATH:
+                self.scan_path = self.download_path
+            return self
 
     download: DownloadConfig = DownloadConfig()
 
@@ -142,24 +143,24 @@ class Config(BaseModel):
         mix: str = ""
         artist_separator: str = DEFAULT_ARTIST_SEPARATOR
 
-        @validator("default", always=True)
-        def default_not_empty(cls, v):
+        @model_validator(mode="after")
+        def fill_templates(self):
             # An empty default (e.g. written by a GUI that saved a blank field)
             # would otherwise crash tiddl at import for every command. For an
             # end-user CLI the right contract is: never break startup over one
             # bad field — warn and fall back to the built-in default instead.
-            if not v:
+            if not self.default:
                 log.warning(
                     "Empty 'default' template in config; falling back to the "
                     "built-in default (%s).",
                     DEFAULT_TEMPLATE,
                 )
-                return DEFAULT_TEMPLATE
-            return v
-
-        @validator("track", "video", "album", "playlist", "mix", always=True)
-        def inherit_default(cls, v, values):
-            return v or values.get("default", "")
+                self.default = DEFAULT_TEMPLATE
+            # Per-resource templates left empty inherit the default.
+            for name in ("track", "video", "album", "playlist", "mix"):
+                if not getattr(self, name):
+                    setattr(self, name, self.default)
+            return self
 
     templates: TemplatesConfig = TemplatesConfig()
 
@@ -172,7 +173,7 @@ def load_config_file(config_file: Path) -> Config:
         return Config()
 
     toml_dict = parse_toml(config_file.read_text())
-    config = Config.parse_obj(toml_dict)
+    config = Config.model_validate(toml_dict)
 
     log.debug("loaded config from file")
 

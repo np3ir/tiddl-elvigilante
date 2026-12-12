@@ -30,7 +30,7 @@ def load_auth_data(file: Path = AUTH_DATA_FILE) -> AuthData:
         return AuthData()
 
     try:
-        auth_data = AuthData.parse_raw(file_content)
+        auth_data = AuthData.model_validate_json(file_content)
     except Exception as e:
         log.warning(f"Could not parse auth file, it might be corrupted: {e}")
         return AuthData()
@@ -41,7 +41,7 @@ def load_auth_data(file: Path = AUTH_DATA_FILE) -> AuthData:
 def save_auth_data(auth_data: AuthData, file: Path = AUTH_DATA_FILE):
     log.debug(f"saving to '{file}'")
 
-    payload = auth_data.json()
+    payload = auth_data.model_dump_json()
 
     # Write to a temp file in the same directory, then publish with os.replace()
     # so a crash or full disk mid-write can never leave a truncated auth.json
