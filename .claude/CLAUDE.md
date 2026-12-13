@@ -29,8 +29,11 @@ resiliencia debe pensarse para ambos:
   --universal --python-version 3.10 -o requirements.lock`). Para comprobar drift,
   compila **IN-PLACE** sobre el archivo existente + `git diff` (uv preserva los
   pins; compilar a un archivo nuevo resuelve la última versión y marca falso drift).
-- Instalar el fix en el CLI local tras merge (no es editable):
-  `pip install --force-reinstall --no-deps "git+https://github.com/np3ir/tiddl-elvigilante.git@<commit>"`.
+- Instalar el fix en el CLI local tras merge (no es editable). El CLI vive en su
+  propio venv `$env:LOCALAPPDATA\tiddl-cli`; usa su python y **sin** `--no-deps` cuando
+  cambien dependencias (p. ej. Pydantic v1→v2):
+  `& "$env:LOCALAPPDATA\tiddl-cli\Scripts\python.exe" -m pip install --force-reinstall "tiddl-elvigilante @ git+https://github.com/np3ir/tiddl-elvigilante.git@<commit>"`
+  (PowerShell; las comillas cubren rutas con espacios).
 
 ## Memoria del proyecto (auto-memory)
 

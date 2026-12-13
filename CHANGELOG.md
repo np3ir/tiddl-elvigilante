@@ -17,6 +17,27 @@ See [FORK.md](FORK.md) for detailed information about improvements and differenc
 
 ## [Unreleased]
 
+## [1.5.7] - 2026-12-12
+
+### Fixed
+
+- **Login no longer fails when TIDAL omits `appleUid` / `googleUid`.** Both are
+  optional now (ported from upstream tiddl v3.4.3), and the account's `created` /
+  `updated` timestamps accept a number or a string.
+
+### Changed
+
+- **Pydantic v2.** The engine now requires `pydantic>=2.8,<3` (v1 is end-of-life
+  and does not support Python 3.14). API models inherit
+  `tiddl.core.model.TidalModel`, which keeps v1's leniency for numeric ids in
+  string fields, so existing `auth.json` and `config.toml` files load unchanged
+  (an unquoted number in a text setting, e.g. `default = 123`, still becomes `"123"`).
+  Projects that install this engine alongside code pinned to Pydantic v1 must
+  move to v2.
+- **Fewer dependencies.** Removed unused `ffmpeg-python`, `pymp4`, `tqdm`,
+  `python-dotenv` and `pycryptodome`; the lockfile is refreshed (aiohttp 3.14,
+  click 8.5, typer 0.28, urllib3 2.8, among others).
+
 ## [1.5.6] - 2026-12-05
 
 ### Fixed
