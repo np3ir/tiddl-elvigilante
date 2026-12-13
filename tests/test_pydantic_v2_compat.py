@@ -43,3 +43,11 @@ def test_legacy_auth_file_with_numeric_user_id(tmp_path):
     auth_file = tmp_path / "auth.json"
     auth_file.write_text('{"token": "t", "expires_at": 5, "user_id": 1}', encoding="utf-8")
     assert load_auth_data(file=auth_file).user_id == "1"
+
+
+def test_config_accepts_unquoted_number_in_string_setting():
+    from tiddl.cli.config import Config
+
+    config = Config.model_validate({"templates": {"default": 123}})
+    assert config.templates.default == "123"
+    assert config.templates.track == "123"

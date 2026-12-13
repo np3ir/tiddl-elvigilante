@@ -30,7 +30,8 @@ See [FORK.md](FORK.md) for detailed information about improvements and differenc
 - **Pydantic v2.** The engine now requires `pydantic>=2.8,<3` (v1 is end-of-life
   and does not support Python 3.14). API models inherit
   `tiddl.core.model.TidalModel`, which keeps v1's leniency for numeric ids in
-  string fields, so existing `auth.json` and `config.toml` files load unchanged.
+  string fields, so existing `auth.json` and `config.toml` files load unchanged
+  (an unquoted number in a text setting, e.g. `default = 123`, still becomes `"123"`).
   Projects that install this engine alongside code pinned to Pydantic v1 must
   move to v2.
 - **Fewer dependencies.** Removed unused `ffmpeg-python`, `pymp4`, `tqdm`,

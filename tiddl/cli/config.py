@@ -3,7 +3,7 @@ from logging import getLogger
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 
 # Python 3.11+ has tomllib built-in, but 3.10 needs tomli package
 try:
@@ -12,6 +12,7 @@ except ImportError:
     from tomli import loads as parse_toml
 
 from tiddl.cli.const import APP_PATH
+from tiddl.core.model import TidalModel
 from tiddl.core.utils.const import TRACK_QUALITY_LITERAL, VIDEO_QUALITY_LITERAL
 from tiddl.core.utils.format import DEFAULT_ARTIST_SEPARATOR
 
@@ -27,11 +28,11 @@ VIDEOS_FILTER_LITERAL = Literal["none", "only", "allow"]
 log = getLogger(__name__)
 
 
-class Config(BaseModel):
+class Config(TidalModel):
     enable_cache: bool = True
     debug: bool = False
 
-    class MetadataConfig(BaseModel):
+    class MetadataConfig(TidalModel):
         enable: bool = True
         lyrics: bool = Field(default=False, alias="embed_lyrics")
         save_lyrics: bool = False
@@ -40,12 +41,12 @@ class Config(BaseModel):
 
     metadata: MetadataConfig = MetadataConfig()
 
-    class CoverConfig(BaseModel):
+    class CoverConfig(TidalModel):
         save: bool = False
         size: int = 1280
         allowed: list[VALID_RESOURCE_COVER_SAVE_LITERAL] = []
 
-        class CoverTemplatesConfig(BaseModel):
+        class CoverTemplatesConfig(TidalModel):
             track: str = ""
             album: str = ""
             playlist: str = ""
@@ -54,7 +55,7 @@ class Config(BaseModel):
 
     cover: CoverConfig = CoverConfig()
 
-    class DownloadConfig(BaseModel):
+    class DownloadConfig(TidalModel):
         track_quality: TRACK_QUALITY_LITERAL = "high"
         # Which client_id backs the requests, by quality. The HiRes client
         # (fX2Jxdmnt) gives 24-bit but has a STRICT TIDAL rate limit (429s on
@@ -120,12 +121,12 @@ class Config(BaseModel):
 
     download: DownloadConfig = DownloadConfig()
 
-    class M3UConfig(BaseModel):
+    class M3UConfig(TidalModel):
         # m3u playlists
         save: bool = False
         allowed: list[VALID_M3U_RESOURCE_LITERAL] = []
 
-        class M3UTemplatesConfig(BaseModel):
+        class M3UTemplatesConfig(TidalModel):
             album: str = ""
             playlist: str = ""
             mix: str = ""
@@ -134,7 +135,7 @@ class Config(BaseModel):
 
     m3u: M3UConfig = M3UConfig()
 
-    class TemplatesConfig(BaseModel):
+    class TemplatesConfig(TidalModel):
         default: str = DEFAULT_TEMPLATE
         track: str = ""
         video: str = ""
